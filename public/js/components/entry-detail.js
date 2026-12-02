@@ -6,6 +6,7 @@ import {
   entryTotalDebit,
 } from "../accounting.js";
 import { escapeHtml, qs } from "../dom.js";
+import { isDemoMode } from "../demo-mode.js";
 import { formatDate, formatDateTime, formatMoney } from "../format.js";
 import { icon } from "../icons.js";
 import { deleteDraft, getState, postEntry, reverseEntry } from "../state.js";
@@ -27,6 +28,7 @@ export function openEntryDetail(entryId) {
   const debit = entryTotalDebit(entry);
   const credit = entryTotalCredit(entry);
   const isDraft = entry.status === "DRAFT";
+  const canEdit = isDraft || isDemoMode();
   const reversal = entry.reversedBy
     ? state.entries.find((candidate) => candidate.id === entry.reversedBy)
     : null;
@@ -105,8 +107,13 @@ export function openEntryDetail(entryId) {
     footerActions.push(`<button class="btn btn-danger-ghost" type="button" data-delete>Delete draft</button>`);
     footerActions.push(`<button class="btn btn-secondary" type="button" data-edit>Edit draft</button>`);
     footerActions.push(`<button class="btn btn-primary" type="button" data-post>Post entry…</button>`);
-  } else if (!entry.reversalOf && !entry.reversedBy) {
-    footerActions.push(`<button class="btn btn-danger-ghost" type="button" data-reverse>Reverse entry…</button>`);
+  } else {
+    if (canEdit) {
+      footerActions.push(`<button class="btn btn-secondary" type="button" data-edit>Edit entry</button>`);
+    }
+    if (!entry.reversalOf && !entry.reversedBy) {
+      footerActions.push(`<button class="btn btn-danger-ghost" type="button" data-reverse>Reverse entry…</button>`);
+    }
   }
 
   const content = `
@@ -162,14 +169,18 @@ export function openEntryDetail(entryId) {
       <div class="form-error-summary" data-detail-errors hidden></div>
       <div class="demo-note">
         ${icon("info", 17)}
-        <span>${isDraft ? "Draft entries are saved locally and remain editable until posting." : "Posted entries are stored immutably; corrections use a linked reversal."}</span>
+        <span>${isDraft
+          ? "Draft entries are saved locally and remain editable until posting."
+          : canEdit
+            ? "This demo lets you edit posted entries; the shipped app keeps them immutable and uses linked reversals."
+            : "Posted entries are stored immutably; corrections use a linked reversal."}</span>
       </div>
     </div>
   `;
 
   openModal({
     title: entry.entryNo,
-    eyebrow: isDraft ? "Draft entry" : "Journal entry",
+    eyebrow: isDraft ? "Draft entry" : canEdit ? "Demo entry" : "Journal entry",
     description: `${meta.label} · ${formatDate(entry.date)}`,
     size: "modal-wide",
     content,

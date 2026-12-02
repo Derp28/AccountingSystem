@@ -7,6 +7,7 @@ import {
   getSourceMeta,
   validateEntry,
 } from "../accounting.js";
+import { isDemoMode } from "../demo-mode.js";
 import { clearFieldErrors, escapeHtml, qs, qsa, setFieldError } from "../dom.js";
 import { formatCentsForInput, formatMoney, parseAmount, todayIso } from "../format.js";
 import { icon } from "../icons.js";
@@ -35,8 +36,8 @@ function defaultLinesFor(sourceType, accounts) {
   });
 }
 
-function editorTitle(sourceType, isEdit, entryNo) {
-  if (isEdit) return `Edit draft ${entryNo}`;
+function editorTitle(sourceType, isEdit, entryNo, postedEdit = false) {
+  if (isEdit) return `${postedEdit ? "Edit entry" : "Edit draft"} ${entryNo}`;
   if (sourceType === "ADJUSTMENT") return "New adjustment";
   if (sourceType === "GENERAL_JOURNAL") return "New journal entry";
   return `New ${getSourceMeta(sourceType).label.toLowerCase()}`;
@@ -177,7 +178,7 @@ export function openEntryEditor({
   onSaved = null,
 } = {}) {
   const state = getState();
-  if (entry && entry.status !== "DRAFT") {
+  if (entry && entry.status !== "DRAFT" && !isDemoMode()) {
     showToast(
       "Posted entry is locked",
       "Posted entries are immutable. Create a reversal to correct this entry.",
@@ -186,6 +187,7 @@ export function openEntryEditor({
     return;
   }
   const isEdit = Boolean(entry);
+  const postedEdit = Boolean(isEdit && entry.status !== "DRAFT" && isDemoMode());
   let activeSourceType = entry?.sourceType || sourceType;
   const types = allowedTypes || (entry ? [activeSourceType] : [sourceType]);
   const currency = state.workspace?.currency || "USD";
@@ -297,13 +299,15 @@ export function openEntryEditor({
 
       <div class="demo-note">
         ${icon("info", 17)}
-        <span><strong>Saved locally.</strong> Saving writes a draft to the SQLite database on this machine. Posting is a separate step from the entry view and is validated on the server.</span>
+        <span>${postedEdit
+          ? "<strong>Demo edit.</strong> This demo lets you edit posted entries; the shipped app keeps them immutable."
+          : "<strong>Saved locally.</strong> Saving writes a draft to the SQLite database on this machine. Posting is a separate step from the entry view and is validated on the server."}</span>
       </div>
     </form>
   `;
 
   const footer = `
-    <span class="footer-note">Drafts are stored locally and survive restart.</span>
+    <span class="footer-note">${isDemoMode() ? "Changes stay in this browser tab and reset on reload." : "Drafts are stored locally and survive restart."}</span>
     <button class="btn btn-secondary" type="button" data-cancel>Cancel</button>
     <button class="btn btn-primary" type="button" data-save>
       ${isEdit ? "Save changes" : "Save draft"}
@@ -311,10 +315,12 @@ export function openEntryEditor({
   `;
 
   return openModal({
-    title: editorTitle(activeSourceType, isEdit, entry?.entryNo),
+    title: editorTitle(activeSourceType, isEdit, entry?.entryNo, postedEdit),
     eyebrow: editorEyebrow(activeSourceType),
     description: isEdit
-      ? "Draft entries remain editable until posting."
+      ? postedEdit
+        ? "This demo lets you edit posted entries; the shipped app keeps them immutable."
+        : "Draft entries remain editable until posting."
       : "Record the draft first, then review it before posting.",
     size: "modal-wide",
     content,
@@ -510,9 +516,11 @@ export function openEntryEditor({
           errors.push({ field: "lines", message: "Add at least one line with an account." });
         }
 
-        const validation = validateEntry({ ...payload, status: "DRAFT" }, state.accounts, {
-          forPost: false,
-        });
+        const validation = validateEntry(
+          { ...payload, status: postedEdit ? "POSTED" : "DRAFT" },
+          state.accounts,
+          { forPost: postedEdit },
+        );
         errors.push(...validation.errors);
 
         if (errors.length > 0) {
@@ -538,7 +546,13 @@ export function openEntryEditor({
 
         close();
         if (isEdit) {
-          showToast("Draft saved", `${result.entry.entryNo} was updated in the local database.`, "success");
+          showToast(
+            postedEdit ? "Demo entry updated" : "Draft saved",
+            postedEdit
+              ? `${result.entry.entryNo} was updated in this demo tab.`
+              : `${result.entry.entryNo} was updated in the local database.`,
+            "success",
+          );
         } else {
           showToast(
             "Draft saved",

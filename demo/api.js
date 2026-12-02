@@ -294,34 +294,32 @@ function createDraft(state, ledgerId, body, clientRequestId) {
   return { entry, idempotent: false };
 }
 
-function updateDraft(state, ledgerId, id, body) {
+function updateEntry(state, ledgerId, id, body) {
   const version = Number(body?.version);
   if (!Number.isInteger(version) || version < 1) {
-    throw new DemoHttpError(422, "Reload the draft before saving changes.", [
-      { field: "version", message: "Reload the draft before saving changes." },
+    throw new DemoHttpError(422, "Reload the entry before saving changes.", [
+      { field: "version", message: "Reload the entry before saving changes." },
     ]);
   }
   const existing = entryById(state, ledgerId, id);
-  if (!existing) throw new DemoHttpError(404, "The draft was not found.", [], "NOT_FOUND");
-  if (existing.status !== "DRAFT") {
-    throw new DemoHttpError(409, "Posted entries cannot be edited.", [
-      { field: "status", message: "Posted entries cannot be edited." },
-    ], "CONFLICT");
-  }
+  if (!existing) throw new DemoHttpError(404, "The entry was not found.", [], "NOT_FOUND");
 
   const accounts = activeAccounts(state, ledgerId);
-  const input = normalizeEntryInput(body, { forPost: false, accounts });
+  const input = normalizeEntryInput(body, {
+    forPost: existing.status === "POSTED",
+    accounts,
+  });
   if (existing.sourceType !== input.sourceType) {
-    throw new DemoHttpError(422, "The transaction type cannot be changed after a draft is created.", [
+    throw new DemoHttpError(422, "The transaction type cannot be changed after an entry is created.", [
       {
         field: "sourceType",
-        message: "The transaction type cannot be changed after a draft is created.",
+        message: "The transaction type cannot be changed after an entry is created.",
       },
     ]);
   }
   if (existing.version !== version) {
-    throw new DemoHttpError(409, "This draft changed in another request. Reload it and try again.", [
-      { field: "version", message: "This draft changed in another request. Reload it and try again." },
+    throw new DemoHttpError(409, "This entry changed in another request. Reload it and try again.", [
+      { field: "version", message: "This entry changed in another request. Reload it and try again." },
     ], "CONFLICT");
   }
 
@@ -1011,7 +1009,7 @@ const routes = [
     "PUT",
     /^\/api\/entries\/([^/]+)$/,
     (state, [id], body) => ({
-      entry: updateDraft(state, requireAuth(state).id, decodeURIComponent(id), body),
+      entry: updateEntry(state, requireAuth(state).id, decodeURIComponent(id), body),
     }),
   ],
   [

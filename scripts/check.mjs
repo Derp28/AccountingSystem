@@ -788,6 +788,8 @@ const transactionsView = readProject("public/js/views/transactions.js");
 const journalView = readProject("public/js/views/journal.js");
 const adjustmentsView = readProject("public/js/views/adjustments.js");
 const entryForm = readProject("public/js/components/entry-form.js");
+const demoMode = readProject("public/js/demo-mode.js");
+const demoApiSource = readProject("demo/api.js");
 if (
   /data-edit-entry/.test(transactionsView) &&
   /data-edit-entry/.test(journalView) &&
@@ -795,11 +797,16 @@ if (
   /entry\.status === "DRAFT"/.test(transactionsView) &&
   /entry\.status === "DRAFT"/.test(journalView) &&
   /entry\.status === "DRAFT"/.test(adjustmentsView) &&
-  /Posted entries are immutable/.test(entryForm)
+  /isDemoMode\(\)/.test(transactionsView) &&
+  /isDemoMode\(\)/.test(journalView) &&
+  /isDemoMode\(\)/.test(adjustmentsView) &&
+  /Posted entries are immutable/.test(entryForm) &&
+  /window\.__LEDGERLINE_DEMO__/.test(demoMode) &&
+  /forPost: existing\.status === "POSTED"/.test(demoApiSource)
 ) {
-  pass("draft-only Edit actions appear in transactions, journal, and adjustments, and posted entries stay locked");
+  pass("live Edit actions stay draft-only while the demo alone allows posted-entry edits");
 } else {
-  fail("draft-only Edit actions or the posted-entry editor guard are incomplete");
+  fail("draft-only live Edit actions, the posted-entry editor guard, or the demo-only edit override is incomplete");
 }
 
 if (

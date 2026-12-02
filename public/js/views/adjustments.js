@@ -8,6 +8,7 @@ import {
 import { escapeHtml, qs, qsa } from "../dom.js";
 import { formatDate, formatMoney } from "../format.js";
 import { icon } from "../icons.js";
+import { isDemoMode } from "../demo-mode.js";
 import { getState, setUiFilter } from "../state.js";
 import { openEntryDetail } from "../components/entry-detail.js";
 import { openEntryEditor } from "../components/entry-form.js";
@@ -29,6 +30,7 @@ export function renderAdjustments(container, state) {
       const amount = entryTotalDebit(entry);
       const isReversed = Boolean(entry.reversedBy);
       const isDraft = entry.status === "DRAFT";
+      const canEdit = isDraft || isDemoMode();
       return `
         <article
           class="adjustment-card"
@@ -64,10 +66,10 @@ export function renderAdjustments(container, state) {
             </div>
             <div class="adjustment-actions">
               ${
-                isDraft
+                canEdit
                   ? `<button class="btn btn-secondary btn-sm" type="button" data-edit-entry="${escapeHtml(
                       entry.id,
-                    )}" aria-label="Edit draft ${escapeHtml(entry.entryNo)}">${icon(
+                    )}" aria-label="Edit ${isDraft ? "draft" : "entry"} ${escapeHtml(entry.entryNo)}">${icon(
                       "edit",
                       14,
                     )} Edit</button>`
@@ -204,7 +206,7 @@ export function renderAdjustments(container, state) {
       const entry = getState().entries.find(
         (candidate) => candidate.id === button.dataset.editEntry,
       );
-      if (!entry || entry.status !== "DRAFT") return;
+      if (!entry || (entry.status !== "DRAFT" && !isDemoMode())) return;
       openEntryEditor({ entry, allowedTypes: [entry.sourceType] });
     });
   });

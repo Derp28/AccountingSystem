@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Stage 4 - real active-ledger `.xlsx` export, draft-only Edit actions, and sidebar ledger controls.** Stage 3 remains approved and complete: local username/password access, one local account owning multiple ledgers, the four financial statements plus a supporting trial balance, print/PDF, and self-hosted distribution. Stage 4 adds a dependency-free client-side OOXML/ZIP writer and a ten-tab workbook (Summary, Chart of Accounts, Business Transactions, General Journal, Adjustments, Trial Balance, SOCI, SOE, SOFP, SOCF) exported from the active ledger in both the live app and the demo, with drafts included in entry tabs and posted-only figures in the statements. Draft rows/cards now expose Edit in Business Transactions, General Journal, and Adjustments; posted entries remain locked. The sidebar ledger selector and New ledger action now use the dark sidebar surface with light text. Final local regression and demo browser export on 2026-11-26: 245 static checks, 44 unit/integration tests, 10 Playwright tests, `npm audit` 0, a rebuilt static demo (47 files), and a real 82,576-byte ten-sheet demo download with zero formula tags. The public demo's PDF preview remains simulated; the `.xlsx` download is real. Pages deployment and the live-demo recheck passed on 2026-11-26: push `8e599a0`, workflow run 45743514475, and `gh-pages` commit c02692b. The live demo downloaded the same 82,576-byte ten-sheet workbook, showed the dark sidebar ledger controls, and produced no page or console errors. A docs-only follow-up `bb8a1c9` rebuilt the same demo on 2026-12-02 (workflow run 46809444800); the live export and sidebar checks still passed at `?v=bb8a1c9`. The live database is at schema 7 after migration 007 and the pre-007 backup. Period close, exports other than this `.xlsx` workbook, multi-currency, tax/VAT, and statutory rules remain deferred.
+**Stage 4 - real active-ledger `.xlsx` export, draft-only Edit actions in the shipped app, a demo-only posted-entry edit exception, and sidebar ledger controls.** Stage 3 remains approved and complete: local username/password access, one local account owning multiple ledgers, the four financial statements plus a supporting trial balance, print/PDF, and self-hosted distribution. Stage 4 adds a dependency-free client-side OOXML/ZIP writer and a ten-tab workbook (Summary, Chart of Accounts, Business Transactions, General Journal, Adjustments, Trial Balance, SOCI, SOE, SOFP, SOCF) exported from the active ledger in both the live app and the demo, with drafts included in entry tabs and posted-only figures in the statements. In the shipped app, draft rows/cards expose Edit in Business Transactions, General Journal, and Adjustments; posted entries remain locked. The public demo alone now exposes Edit on posted entries, keeps them Posted, validates balance, recalculates the reports, and resets on reload (D-042). The Dashboard page header no longer duplicates the Quick actions card; its New journal entry and New transaction buttons were removed on 2026-12-02 (T-436), while the card remains. The sidebar ledger selector and New ledger action now use the dark sidebar surface with light text. Local regression and demo browser export on 2026-11-26: 245 static checks, 44 unit/integration tests, 10 Playwright tests, `npm audit` 0, a rebuilt static demo (47 files), and a real 82,576-byte ten-sheet demo download with zero formula tags. The public demo's PDF preview remains simulated; the `.xlsx` download is real. Pages deployment and the live-demo recheck passed on 2026-11-26: push `8e599a0`, workflow run 45743514475, and `gh-pages` commit c02692b. The live demo downloaded the same 82,576-byte ten-sheet workbook, showed the dark sidebar ledger controls, and produced no page or console errors. A docs-only follow-up `bb8a1c9` rebuilt the same demo on 2026-12-02 (workflow run 46809444800); the live export and sidebar checks still passed at `?v=bb8a1c9`. Post-G6 demo-only edit regression on 2026-12-02: 247 static checks, 46 unit/integration tests, 10 E2E tests, a 48-file demo build, and a browser check showing Edit on 10/10 posted Business Transactions, 16/16 General Journal entries, and 6/6 Adjustments; editing JE-000001 kept it Posted and updated the journal with no page or console errors. The live app remains draft-only. The live database is at schema 7 after migration 007 and the pre-007 backup. Period close, exports other than this `.xlsx` workbook, multi-currency, tax/VAT, and statutory rules remain deferred.
 
 ## Discovery summary
 
@@ -120,7 +120,7 @@ Do not copy the database while writes are in progress. Restore by stopping the s
 - The server keeps its loopback default and refuses non-loopback hosts unless `LEDGERLINE_CONTAINER=1`.
 - `.github/workflows/release.yml` builds and pushes `ghcr.io/<owner>/<repo>` on version tags and creates a GitHub Release. It was not executed in this environment.
 
-## Stage 4 — spreadsheet export, draft edit actions, and sidebar polish
+## Stage 4 — spreadsheet export, draft edit actions, demo posted edits, and sidebar polish
 
 ### Workbook export
 
@@ -133,9 +133,10 @@ Do not copy the database while writes are in progress. Restore by stopping the s
 
 ### Draft edit actions
 
-- Business Transactions, General Journal, and Adjustments show an Edit action only on draft rows/cards. Posted and reversed entries expose view/reverse actions only.
-- `openEntryEditor` refuses non-draft entries with a posted-entry-locked toast, reinforcing the server and database immutability rules.
+- In the shipped app, Business Transactions, General Journal, and Adjustments show an Edit action only on draft rows/cards. Posted and reversed entries expose view/reverse actions only.
+- `openEntryEditor` refuses non-draft entries with a posted-entry-locked toast when `window.__LEDGERLINE_DEMO__` is absent, reinforcing the server and database immutability rules.
 - The editor refreshes line totals and remove buttons on mount so existing draft amounts display correctly.
+- The public demo alone allows Edit on posted rows/cards and in the entry detail. `demo/api.js` updates the in-memory entry in place, keeps `POSTED`, validates it with `forPost: true`, and recalculates reports; the demo banner, page copy, editor title/note, and toasts label the exception. The live API and SQLite database remain immutable.
 
 ### Sidebar ledger controls
 
@@ -148,15 +149,15 @@ Do not copy the database while writes are in progress. Restore by stopping the s
 - Sales Invoice, Purchase Bill, Cash Receipt, Cash Payment, General Journal, and Adjustments each map to one balanced entry.
 - Minimal editable seed Chart of Accounts using the approved hundreds series, with codes incrementing by one within each category.
 - Currency is chosen at onboarding, stored with the workspace, and used for formatting only; no conversion.
-- Posted entries are immutable; one reversal per entry; reversals cannot be reversed.
+- Posted entries are immutable in the shipped app; one reversal per entry; reversals cannot be reversed. The public demo alone permits in-memory posted edits (D-042), with the same balance validation and a clear demo label.
 - No tax, VAT, statutory, period-close, automated adjustment, or multi-currency logic. The Stage 4 `.xlsx` export is a client-side read-only snapshot of the active ledger; no other export format is implemented. Multiple ledgers are supported as separate sets of books (D-023); they are not a multi-user workspace.
 - Account codes use the approved category hundred-series ranges; server validation and database triggers enforce the rule. New accounts prefill the next unused code in the selected category and remain editable.
 - Material accounting policies are recorded in `DECISIONS.md`; D-016, D-018, D-019, and D-021 are approved.
 
 ## Testing and evidence
 
-- `node scripts/check.mjs`: 245 static, schema, API, security, auth, reports, print, export, demo, edit-action, sidebar, and distribution checks.
-- `node scripts/test.mjs`: 44 unit/integration tests, including a real child-process restart with session persistence, owner's-equity roll-forward, cash-flow classification/reconciliation, cash transfers, and the `.xlsx` writer/workbook.
+- `node scripts/check.mjs`: 247 static, schema, API, security, auth, reports, print, export, demo, edit-action, sidebar, and distribution checks.
+- `node scripts/test.mjs`: 46 unit/integration tests, including a real child-process restart with session persistence, owner's-equity roll-forward, cash-flow classification/reconciliation, cash transfers, the `.xlsx` writer/workbook, and the demo posted-edit balance rule.
 - `node scripts/test-e2e.mjs`: 10 Playwright tests (claim/sign-in/lock, ledger switching, critical path with draft edits, rename, mobile navigation and sidebar colors, four statements plus trial balance, print/PDF, `.xlsx` export, screenshots, XSS).
 - `npm audit`: 0 vulnerabilities across runtime and dev dependencies.
 - Screenshots at 1440, 768, and 390 px are in `screenshots/`, refreshed on 2026-11-26 after the edit actions and sidebar color fixes.
@@ -178,7 +179,7 @@ Do not copy the database while writes are in progress. Restore by stopping the s
 | Wrong adjusted/unadjusted numbers | Server-side integer-cent calculation, explicit basis filter, integration invariant tests |
 | Spreadsheet formula injection or float drift | Inline-string cells for all text; numeric cells from integer cents; unit tests assert no formula elements and exact money values |
 | Export omits entries or uses stale data | Fresh `api.bootstrap()` before building; entry tabs include drafts with status; E2E downloads and checks all ten tabs |
-| Posted entry edited through the UI | Edit action rendered only for drafts; `openEntryEditor` guard; server/API and database immutability remain authoritative |
+| Posted entry edited through the UI | The shipped app renders Edit only for drafts; `openEntryEditor` guard; server/API and database immutability remain authoritative. The demo-only exception is gated by `window.__LEDGERLINE_DEMO__`, stays in memory, and validates posted balance |
 | Misleading demo export claim | Demo banner and Reports note distinguish the real `.xlsx` download from the simulated PDF preview; static checks assert the wording |
 | Shipping personal data in a release | `data/` and `.env` git-ignored and excluded from the image; fresh empty database per copy |
 | Responsive regressions | 1440/768/390 screenshots, mobile drawer test, overflow assertion |
@@ -193,4 +194,4 @@ Do not copy the database while writes are in progress. Restore by stopping the s
 4. **G3 — Final product signoff / later-stage scope:** passed 2026-10-20 for the Stage 2 scope.
 5. **G4 - Stage 3 local access, multiple ledgers, four financial statements, print/PDF, distribution:** passed 2026-11-05. Implemented and automatically verified 2026-11-02 (232 static checks, 41 backend tests, 9 E2E tests, `npm audit` 0). The live database is at schema 7 after migration 007, with a pre-007 backup. UI approved by the user on 2026-11-05.
 6. **G5 - Public interactive demo on GitHub Pages:** passed 2026-10-24 and re-verified through 2026-11-26. The workflow publishes `docs/` to `gh-pages`; the live demo carries no persistence claims, keeps PDF output simulated, and now downloads a real sample-data `.xlsx` workbook.
-7. **G6 - Stage 4 `.xlsx` export, draft edit actions, and sidebar ledger controls:** passed 2026-11-26. Local: 245 static checks, 44 unit/integration tests, 10 E2E tests, `npm audit` 0, and a 47-file demo build. Deployment: `8e599a0`, workflow run 45743514475, `gh-pages` c02692b; the live demo exported the ten-sheet workbook with zero formula tags and no page or console errors. A docs-only follow-up `bb8a1c9` rebuilt the same demo (run 46809444800); live checks passed at `?v=bb8a1c9`. See `TASKS.yaml` and `TEST_PLAN.md`.
+7. **G6 - Stage 4 `.xlsx` export, draft edit actions, and sidebar ledger controls:** passed 2026-11-26. Local: 245 static checks, 44 unit/integration tests, 10 E2E tests, `npm audit` 0, and a 47-file demo build. Deployment: `8e599a0`, workflow run 45743514475, `gh-pages` c02692b; the live demo exported the ten-sheet workbook with zero formula tags and no page or console errors. A docs-only follow-up `bb8a1c9` rebuilt the same demo (run 46809444800); live checks passed at `?v=bb8a1c9`. Post-G6 demo-only posted-entry editing (T-435) was added 2026-12-02; local regression: 247 static checks, 46 unit/integration tests, 10 E2E tests, and a 48-file demo build. See `TASKS.yaml` and `TEST_PLAN.md`.

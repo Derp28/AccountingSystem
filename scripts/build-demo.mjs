@@ -157,7 +157,12 @@ const DEMO_TEXT = [
   [
     "js/components/nav.js",
     "Local mode. Data is stored in SQLite, posted entries are immutable, and the session locks after 30 idle minutes.",
-    "Demo mode. Data lives in this browser tab, posted entries are immutable, and a reload restores the sample books.",
+    "Demo mode. Data lives in this browser tab, posted entries are editable, and a reload restores the sample books.",
+  ],
+  [
+    "js/views/transactions.js",
+    "Sales, purchases, receipts, payments, and manual journal entries. Drafts are editable; posted entries are immutable and corrections use reversals.",
+    "Sales, purchases, receipts, payments, and manual journal entries. In this demo, drafts and posted entries are editable; the shipped app keeps posted entries immutable.",
   ],
   [
     "js/components/entry-form.js",
@@ -229,6 +234,16 @@ const DEMO_TEXT = [
   ],
   ["js/views/journal.js", "Journal entries are read from the local database.", "Journal entries are read from the demo ledger."],
   [
+    "js/views/journal.js",
+    "Posted entries are immutable; drafts are excluded from balances.",
+    "Posted entries are editable in this demo; drafts are excluded from balances.",
+  ],
+  [
+    "js/views/journal.js",
+    "Drafts are excluded from balances. Posted entries are never edited.",
+    "Drafts are excluded from balances. In this demo, posted entries can be edited; the shipped app keeps them immutable.",
+  ],
+  [
     "js/views/transactions.js",
     "Creating and editing writes a draft to the local database. Posting validates and permanently records the journal entry.",
     "Creating and editing writes a demo draft. Posting validates the entry and records it for this session.",
@@ -249,6 +264,16 @@ const DEMO_TEXT = [
     "js/components/entry-detail.js",
     "The server revalidates balance, accounts, date, and memo.",
     "Posting revalidates balance, accounts, date, and memo.",
+  ],
+  [
+    "js/components/entry-detail.js",
+    "Once posted, the entry cannot be edited or deleted; corrections use a reversal.",
+    "In this demo, posted entries can still be edited; the shipped app locks them and uses reversals.",
+  ],
+  [
+    "js/components/entry-detail.js",
+    "<strong>Posted entries are never edited.</strong>",
+    "<strong>The shipped app never edits posted entries; this demo allows it.</strong>",
   ],
   ["js/components/entry-form.js", "was updated in the local database.", "was updated in this demo tab."],
   ["js/components/entry-form.js", "was written to the local database.", "was written to this demo tab."],

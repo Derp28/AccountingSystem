@@ -2,7 +2,7 @@
 
 ## Scope
 
-Stage 4 verifies the local Express + SQLite implementation of the approved Ledgerline UI plus local username/password access, multiple ledgers, the adjusted/unadjusted financial statements, a real client-built `.xlsx` export of the active ledger, draft-only Edit actions, and the sidebar ledger controls. It covers persistence, migrations, posting, immutability, reversal, duplicate/partial-write prevention, transaction-to-journal consistency, security controls, sessions and CSRF, ledger isolation, the statements and their reconciliation, print/PDF output, the ten-tab workbook and its formula safety, and the critical browser path. The public demo's simulated PDF preview and real sample-data `.xlsx` download are also verified. Stage 1 was a UI-only prototype and is recorded separately. Evidence for the approved Stage 2 and Stage 3 cores remains valid.
+Stage 4 verifies the local Express + SQLite implementation of the approved Ledgerline UI plus local username/password access, multiple ledgers, the adjusted/unadjusted financial statements, a real client-built `.xlsx` export of the active ledger, draft-only Edit actions in the shipped app, a demo-only posted-entry edit exception, and the sidebar ledger controls. It covers persistence, migrations, posting, immutability, reversal, duplicate/partial-write prevention, transaction-to-journal consistency, security controls, sessions and CSRF, ledger isolation, the statements and their reconciliation, print/PDF output, the ten-tab workbook and its formula safety, and the critical browser path. The public demo's simulated PDF preview, real sample-data `.xlsx` download, and in-memory posted-entry editing are also verified. Stage 1 was a UI-only prototype and is recorded separately. Evidence for the approved Stage 2 and Stage 3 cores remains valid.
 
 Period close, exports other than the Stage 4 `.xlsx` workbook, automated adjustment schedules, tax/VAT/statutory logic, multi-currency conversion, and automated backup are out of scope and are not claimed.
 
@@ -14,7 +14,7 @@ Period close, exports other than the Stage 4 `.xlsx` workbook, automated adjustm
 - E2E: `http://127.0.0.1:3100`, database `data/e2e.sqlite`
 - Browser: Playwright Chromium; `npm run test:e2e` launches `scripts/test-e2e.mjs` and `scripts/e2e-server.mjs`
 - SQLite: Node built-in `node:sqlite`
-- Date of the latest local evidence run: 2026-11-26; deployed-site check: 2026-11-26
+- Date of the latest local evidence run: 2026-12-02; deployed-site check: 2026-12-02
 
 ## Commands
 
@@ -57,7 +57,7 @@ npm run demo:build            # rebuild the static GitHub Pages demo into docs/
 | Export money drift or formatted strings | High | Numeric cells are generated from integer cents (no binary-float money); unit/E2E helpers decode the numeric values |
 | Export omits drafts or mixes adjustments | High | Business Transactions excludes adjustments, General Journal includes all entries, Adjustments filters `ADJUSTMENT`; all three include drafts with a Status column; unit test asserts the tab content |
 | Export uses stale or wrong-period data | Medium | Export fetches a fresh `api.bootstrap()`; statements use current basis/from/to/asOf; E2E downloads the workbook and checks the ten tabs |
-| Posted entry edited through the UI | High | Edit action is draft-only; `openEntryEditor` refuses non-drafts; API/database immutability tests remain authoritative |
+| Posted entry edited through the UI | High | In the shipped app, Edit is draft-only; `openEntryEditor` refuses non-drafts; API/database immutability tests remain authoritative. The demo-only exception is gated by `window.__LEDGERLINE_DEMO__`, stays in memory, and requires a balanced posted entry |
 | Demo export claim is misleading | Medium | Demo banner and Reports note distinguish the real `.xlsx` download from the simulated PDF; static checks assert the wording |
 | Personal data shipped in a copy | High | `data/`/`.env` ignored and excluded from the image; fresh empty database per copy |
 | Database file exposed | Medium | `0600` mode test; path not returned by API |
@@ -74,13 +74,13 @@ npm run demo:build            # rebuild the static GitHub Pages demo into docs/
 
 Command: `node scripts/check.mjs`
 
-Result: **245 passed, 0 failed.** Covers required files, syntax/import resolution, absence of browser storage, Stage 1 accounting fixtures, migration invariants, integer-cent columns, trigger count and messages, account-code range triggers, per-category sequential seed codes, WAL/foreign-key/busy-timeout/`BEGIN IMMEDIATE`, database permissions, loopback refusal, CSP and security middleware, API route registration, prepared-SQL checks, no `eval`, client API usage, package scripts, and `.gitignore`. Stage 3 additions assert migration 005's auth/ledger schema and isolation triggers, the scrypt/session/lockout safeguards, the cookie and CSRF middleware, the three original report routes and adjusted-basis filter, migration 007's cash-flow classes, owner's equity and cash-flow routes/services, the SOCI/SOE/SOFP/SOCF/TB tabs and tooltips, print/PDF CSS, the demo's simulated preview and sample-period defaults, the Docker loopback/boundary settings, and that `data/`/`.env` stay ignored while `.env.example` is kept. Stage 4 additions require the xlsx writer/export/download files, all ten workbook tabs, formula-safe inline strings, demo export wording, zero spreadsheet dependencies, draft-only Edit actions in all three views, the posted-entry editor guard, and the dark sidebar ledger-control colors.
+Result: **247 passed, 0 failed.** Covers required files, syntax/import resolution, absence of browser storage, Stage 1 accounting fixtures, migration invariants, integer-cent columns, trigger count and messages, account-code range triggers, per-category sequential seed codes, WAL/foreign-key/busy-timeout/`BEGIN IMMEDIATE`, database permissions, loopback refusal, CSP and security middleware, API route registration, prepared-SQL checks, no `eval`, client API usage, package scripts, and `.gitignore`. Stage 3 additions assert migration 005's auth/ledger schema and isolation triggers, the scrypt/session/lockout safeguards, the cookie and CSRF middleware, the three original report routes and adjusted-basis filter, migration 007's cash-flow classes, owner's equity and cash-flow routes/services, the SOCI/SOE/SOFP/SOCF/TB tabs and tooltips, print/PDF CSS, the demo's simulated preview and sample-period defaults, the Docker loopback/boundary settings, and that `data/`/`.env` stay ignored while `.env.example` is kept. Stage 4 additions require the xlsx writer/export/download files, all ten workbook tabs, formula-safe inline strings, demo export wording, zero spreadsheet dependencies, draft-only Edit actions in all three views of the shipped app, the posted-entry editor guard, the demo-only `window.__LEDGERLINE_DEMO__` edit override with posted balance validation, and the dark sidebar ledger-control colors.
 
 ### Unit and integration tests
 
 Command: `npm test`
 
-Result: **44 tests, 44 passed, 0 failed** (13 unit + 31 integration).
+Result: **46 tests, 46 passed, 0 failed** (15 unit + 31 integration).
 
 Unit coverage:
 
@@ -93,6 +93,7 @@ Unit coverage:
 - Adjustment type/reason requirements.
 - Stored-ZIP/OOXML writer structure, numeric money cells, inline-string text, and formula safety.
 - Ten-tab workbook content, draft status, posted-only statement figures, and safe `.xlsx` filenames (including invalid date fallback).
+- Demo posted-entry editing updates the in-memory entry, keeps `POSTED`, increments the version, and rejects an unbalanced posted edit.
 
 Integration coverage:
 
@@ -179,6 +180,7 @@ Directory: `screenshots/`
 | EXP-001..007 | Unit writer/workbook tests; reports E2E real download with ten tabs, numeric money, and formula-safe text; static export/demo/dependency checks; browser check of the built demo |
 | UI-001..015 | E2E auth, critical path, mobile drawer, reports, settings rename, screenshots, static checks, CSS/accessibility review |
 | UI-016 | E2E computed dark background/light foreground for the ledger selector; static CSS checks; 1440/390 screenshots |
+| UI-017 | Demo-only posted-entry editing: unit tests for posted save/balance rejection; built-demo browser check (10/10 Business Transactions, 16/16 General Journal, 6/6 Adjustments, posted save reflected in the journal); live E2E retains no Edit on posted entries |
 | ACC-001..017 | Unit validation, integration lifecycle/immutability/reversal/balances/equation, E2E critical path, schema triggers |
 | ACC-018 | Period close, other export formats, tax, multi-currency, and automated adjustments deferred; the four financial statements plus trial balance are implemented as REP-001..011, and the Stage 4 active-ledger `.xlsx` workbook is implemented as EXP-001..007 |
 | ACC-019 | Cash-flow activity rules encoded in the starter chart and per-account `cash_flow_class`; SOCF integration covers operating/investing/financing and excludes non-cash movements |
@@ -187,7 +189,7 @@ Directory: `screenshots/`
 | DB-013 | Migration 005 preserves legacy data by assigning it to `ledger-default`; migrations 006/007 preserve posted history and add the starter chart/cash-flow classes; string checks plus backups of the live file |
 | SEC-001..008 | Loopback checks, Origin/content-type/body-limit tests, CSRF/session tests, XSS test, SQL injection test, error hygiene review, `0600` test, CSP/static checks, `npm audit` |
 | DIST-001..003 | Docker/compose/.env.example/README static checks; `data/` and `.env` excluded from git and the image |
-| QA-001..016 | Traceability self-audit, 245 static checks, 44 unit/integration tests, 10 E2E tests, restart, screenshots, export verification, exact evidence in this file |
+| QA-001..017 | Traceability self-audit, 247 static checks, 46 unit/integration tests, 10 E2E tests, restart, screenshots, export verification, demo posted-edit verification, exact evidence in this file |
 
 This mapping is a **self-audit** by the implementing agent; no independent external audit is claimed.
 
@@ -279,6 +281,12 @@ This mapping is a **self-audit** by the implementing agent; no independent exter
 | 2026-11-26 | GitHub Pages deployment of Stage 4 | PASS | Pushed `8e599a0`; workflow run 45743514475 succeeded and published `gh-pages` commit c02692b ("Demo site from 8e599a01afc4f2b769bd2de2a1ebce64008a3a76"). Pages serves the rebuilt demo from the same public UI and demo engine. |
 | 2026-11-26 | Live demo `.xlsx` and sidebar verification | PASS | A Playwright Chromium context at <https://derp28.github.io/AccountingSystem/?v=8e599a0#/reports> clicked Export .xlsx and downloaded `ledgerline-general-ledger-2023-2023-12-31.xlsx` (82,576 bytes; ten sheets; zero formula tags). The page text states PDF previews are simulated and the `.xlsx` export is real; the sidebar selector computed `rgb(15, 43, 33)` background and `rgb(248, 242, 230)` text with a dashed translucent New ledger action. No page or console errors. |
 | 2026-12-02 | Docs-only Pages rebuild and final live check | PASS | Pushed `bb8a1c9`; workflow run 46809444800 succeeded and published `gh-pages` commit 9c18f3d. A fresh Playwright Chromium context at <https://derp28.github.io/AccountingSystem/?v=bb8a1c9#/reports> downloaded the same 82,576-byte ten-sheet workbook with zero formula tags, showed the same dark sidebar ledger controls, and recorded no page or console errors. |
+| 2026-12-02 | `npm run check` after the demo-only edit change | PASS, 247/247 | Adds checks for the `window.__LEDGERLINE_DEMO__` gate, demo-only Edit conditions in all three views, the live posted-entry editor guard, and `forPost: true` validation in `demo/api.js`. |
+| 2026-12-02 | `npm test` after the demo-only edit change | PASS, 46/46 (15 unit + 31 integration) | Adds demo posted-edit coverage: the entry stays `POSTED`, the version increments, the change is visible after a fresh bootstrap, and an unbalanced posted edit returns 422. |
+| 2026-12-02 | `npm run test:e2e` after the demo-only edit change | PASS, 10/10 | The live app does not set the demo flag; the existing critical path still asserts posted rows and cards expose no Edit, and no page or console errors occur. |
+| 2026-12-02 | `npm run demo:build` after the demo-only edit change | PASS, 48 files | 16 entries, 2 ledgers, 34 accounts. The new `demo-mode.js` is copied; demo-only copy rewrites distinguish posted editing from the shipped app's immutability. |
+| 2026-12-02 | Demo posted-edit browser verification | PASS | Served the built `docs/` site at `http://127.0.0.1:4174`. Business Transactions showed 10 posted rows and 10 Edit actions; General Journal showed 16 rows and 16 Edit actions; Adjustments showed 6 cards and 6 Edit actions. Opened JE-000001, saw the title "Edit entry JE-000001" and the demo-only note, changed the memo to `Owner investment (demo edit)`, and saved. The transaction and General Journal both showed the new memo, the row remained Posted, and there were no page or console errors. |
+| 2026-12-02 | Dashboard header cleanup | PASS | Removed the New journal entry and New transaction buttons from the Dashboard page header at the user's request. The Quick actions card remains. `npm run check` passed 247/247; `npm run test:e2e` passed 10/10; the regenerated 1440/768/390 px dashboard screenshots show no page-header action buttons. The built demo at `http://127.0.0.1:4175/#/dashboard` reported 0 page-header buttons, 4 Quick actions, and no page or console errors. |
 
 ## Known limitations
 
@@ -290,7 +298,8 @@ This mapping is a **self-audit** by the implementing agent; no independent exter
 - Ledgers are separate sets of books, not a multi-user workspace; there are no roles, sharing, or membership.
 - SQLite is a single-writer local store; concurrent multi-user access is not supported.
 - The GitHub release workflow was not executed here; its configuration is statically checked only.
-- The GitHub Pages demo cannot persist data: everything is in memory, resets on reload, and the sign-in screen accepts any password. Only the demo's wording is rewritten; the shipped app is unchanged.
+- The GitHub Pages demo cannot persist data: everything is in memory, resets on reload, and the sign-in screen accepts any password. The demo alone allows posted-entry edits (D-042); the shipped app is unchanged and keeps posted entries immutable.
+- Only the demo's wording and runtime behavior are changed by the demo gate; the shipped app's UI, Express API, and SQLite immutability rules remain draft-only.
 - Migrations 005, 006, and 007 were applied to the live `data/accounting.sqlite` (schema 7) after the pre-migration backups in `data/backups/pre-006-20261027/` and `data/backups/pre-007-20261102/`; new installations apply them automatically.
 - The Statement of Cash Flows is a direct cash-line presentation: line labels are the counter-account names, cash transfers are excluded, and the section totals reconcile to the Cash account. It is not a jurisdiction-specific statutory format, and no tax/VAT/period-close rules are applied.
 - The Statement of Comprehensive Income equals net income because the app has no other comprehensive income items. The Statement of Owner's Equity uses the computed accumulated-earnings line from the balance sheet; the books are not closed.

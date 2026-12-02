@@ -119,16 +119,6 @@ export function renderDashboard(container, state) {
         description: `${workspaceName} · ${currency} workspace. Figures below are derived from ${postedCount} posted ${
           postedCount === 1 ? "entry" : "entries"
         } in your local database.`,
-        actions: `
-          <button class="btn btn-secondary" type="button" data-quick-action="GENERAL_JOURNAL">${icon(
-            "journal",
-            16,
-          )} New journal entry</button>
-          <button class="btn btn-primary" type="button" data-quick-action="SALES_INVOICE">${icon(
-            "plus",
-            16,
-          )} New transaction</button>
-        `,
       })}
 
       <section class="hero" aria-labelledby="net-income-heading">

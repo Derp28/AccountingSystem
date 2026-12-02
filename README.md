@@ -9,15 +9,17 @@ no account on a remote server.
 The demo runs the same UI and the same validation rules in your browser. It is a
 demonstration only: the sample books are generated from a real database, but
 everything you change lives in the browser tab and disappears when you reload.
-Nothing is saved and no request leaves the page.
+Nothing is saved and no request leaves the page. The demo also lets you edit
+posted entries so you can try the editor; the shipped app keeps them immutable.
 
 ## What is included
 
 - A local username and password that locks the running app.
 - One local account that can own **multiple ledgers** (separate sets of books).
 - Chart of Accounts, business transactions, general journal, and manual
-  adjustments. Draft rows and cards expose **Edit**; posted entries are
-  immutable and corrections are reversals.
+  adjustments. In the shipped app, draft rows and cards expose **Edit**;
+  posted entries are immutable and corrections are reversals. The public demo
+  additionally exposes **Edit** on posted entries in memory.
 - Financial reports scoped to the active ledger:
   - **Trial balance** with an **as-of** date and a net debit/credit presentation.
   - **Income statement** for a from/to period.
@@ -48,6 +50,12 @@ GitHub Pages) on every push to `main`. The build:
 dates, account-code ranges, and posting rules cannot drift from the shipped app.
 The demo keeps everything in memory: reloading restores the sample books, and the
 sign-in screen accepts any password because no credential is checked.
+
+The demo alone exposes **Edit** on posted entries, including the seeded samples,
+so visitors can try the editor without creating a draft. Posted demo edits keep
+`POSTED` status, must remain balanced, recalculate the reports immediately, and
+reset on reload. The Express API and SQLite database still reject posted-entry
+edits.
 
 The demo's **Export .xlsx** button downloads a real workbook built from its
 in-memory sample data. Its PDF action remains a clearly labeled simulated preview

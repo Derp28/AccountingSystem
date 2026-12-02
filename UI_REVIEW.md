@@ -3,8 +3,8 @@
 **Stage 1 status:** Approved by the user on 2026-10-20.
 **Stage 2 status:** UI approved and final product signoff accepted by the user on 2026-10-20.
 **Stage 3 status:** Approved by the user on 2026-11-05. Implemented and automatically verified on 2026-11-02; UI review fixes, the user-requested page-header cleanup, and the Chart of Accounts column cleanup applied 2026-11-04.
-**Stage 4 status:** Implemented on 2026-11-25 at the user's request and automatically verified locally and on the live Pages demo on 2026-11-26: real active-ledger `.xlsx` export, draft-only Edit actions, and sidebar ledger-control color alignment.
-**Build:** Stage 4 local Express + SQLite app using the approved Stage 1/2/3 visual system, adding a real `.xlsx` export of the active ledger, draft-only Edit actions in the three entry lists, and dark sidebar ledger controls.
+**Stage 4 status:** Implemented on 2026-11-25 at the user's request and automatically verified locally and on the live Pages demo on 2026-11-26: real active-ledger `.xlsx` export, draft-only Edit actions in the shipped app, and sidebar ledger-control color alignment. A post-G6 demo-only posted-entry edit exception was added on 2026-12-02 (D-042, T-435).
+**Build:** Stage 4 local Express + SQLite app using the approved Stage 1/2/3 visual system, adding a real `.xlsx` export of the active ledger, draft-only Edit actions in the three entry lists of the shipped app, a demo-only posted-entry edit exception, and dark sidebar ledger controls.
 **Reviewer:** User approved the Stage 1, Stage 2, and Stage 3 UI (Stage 3 on 2026-11-05) and requested the Stage 4 changes on 2026-11-25. The implementation team produced the Stage 4 automated evidence and reviewed the resulting screens at 1440 and 390 px.
 
 ## Launch
@@ -26,7 +26,7 @@ The database is `data/accounting.sqlite`. It is created on first launch and pers
 - Onboarding, dashboard, Chart of Accounts, Business Transactions, General Journal, Adjustments, settings, dialogs, toasts, and mobile navigation keep the approved ledger-paper design.
 - Workspace setup is a dedicated full-screen Step 2 instead of a dialog layered over the dashboard. After profile registration the form appears immediately; at widths of 1000 px or less the decorative panel is removed and the form starts at the top of the viewport.
 - Loading, empty, server-error, validation, pending, and success states now reflect real API responses.
-- Posted entries expose view/reverse actions only; drafts remain editable/deletable.
+- In the shipped app, posted entries expose view/reverse actions only; drafts remain editable/deletable. The public demo alone adds Edit on posted entries (D-042).
 - Workspace settings rename the profile/workspace and change the display currency with server validation.
 - No simulated-action claims remain.
 
@@ -89,18 +89,21 @@ The screenshots were regenerated after the page-header and Chart of Accounts cle
 ## Stage 4 UI changes (2026-11-25)
 
 - The Reports page gains an **Export .xlsx** action next to Print. It downloads a real ten-tab workbook for the active ledger in both the live app and the public demo. The demo note now says the `.xlsx` export is real while PDF previews remain simulated.
-- Business Transactions and General Journal rows show an **Edit** action only for drafts; Adjustments cards show **Edit** only for drafts. Posted and reversed entries keep view/reverse actions and cannot be opened in the editor.
+- In the shipped app, Business Transactions and General Journal rows show an **Edit** action only for drafts, and Adjustments cards show **Edit** only for drafts. Posted and reversed entries keep view/reverse actions and cannot be opened in the editor. In the public demo alone, posted rows/cards and the entry detail also expose **Edit**; the editor title, note, save toast, page copy, and demo banner label the exception, and the entry stays Posted.
 - The editor now shows existing draft line amounts with correct totals immediately on open; editing and saving a draft preserves its lines and values.
 - The sidebar ledger selector and **New ledger** action now use dark translucent surfaces, light text, visible borders, and dark native select options, matching the green sidebar instead of appearing as a light paper block.
 - The sidebar selector computes `background-color: rgb(15, 43, 33)` and `color: rgb(248, 242, 230)` in Chromium; the New ledger action uses light text and a dashed translucent border.
+- The Dashboard page header no longer duplicates the Quick actions card; the **New journal entry** and **New transaction** buttons were removed at the user's request on 2026-12-02. The Quick actions card still offers Record a sale, Record a purchase, New journal entry, and Make an adjustment.
 
 ## Stage 4 automated UI evidence
 
 Command: `npm run test:e2e`
 
-Result: **10/10 passed**. The critical-path test edits a transaction, journal, and adjustment draft through the new actions, asserts posted rows/cards have no Edit action, and verifies the sidebar selector's dark background and light foreground on the 390 px drawer. The reports spec downloads and inspects a real `.xlsx` workbook. The full regression also passed **245/245 static checks**, **44/44 unit/integration tests**, and `npm audit` 0.
+Result: **10/10 passed**. The critical-path test edits a transaction, journal, and adjustment draft through the new actions, asserts posted rows/cards have no Edit action in the shipped app, and verifies the sidebar selector's dark background and light foreground on the 390 px drawer. The reports spec downloads and inspects a real `.xlsx` workbook. The full regression also passed **247/247 static checks**, **46/46 unit/integration tests**, and `npm audit` 0.
 
 The built demo was served from `docs/` and its Reports page downloaded `ledgerline-general-ledger-2023-2023-12-31.xlsx` (82,576 bytes). The workbook has all ten sheet names, 849 inline-string cells, and zero `<f>` formula tags. The demo banner states that PDF previews are simulated while the `.xlsx` export downloads a real workbook from the sample data.
+
+Post-G6 demo-only edit verification on 2026-12-02: the rebuilt 48-file demo showed **Edit** on 10/10 posted Business Transactions, 16/16 General Journal entries, and 6/6 Adjustments. Opening JE-000001 showed the title "Edit entry JE-000001" and the demo-only note; changing the memo to `Owner investment (demo edit)` kept the row Posted and updated the General Journal, with no page or console errors. The live Express app's E2E run still showed no Edit on posted entries.
 
 The Stage 4 build was pushed as `8e599a0`; Pages workflow run 45743514475 succeeded and published `gh-pages` commit c02692b. A fresh Playwright Chromium context at <https://derp28.github.io/AccountingSystem/?v=8e599a0#/reports> downloaded the same ten-sheet workbook, found the Export .xlsx button visible, computed the ledger selector at `rgb(15, 43, 33)` on `rgb(248, 242, 230)`, and recorded no page or console errors. A docs-only follow-up `bb8a1c9` rebuilt the same demo on 2026-12-02 (workflow run 46809444800); the live export and sidebar checks still passed at `?v=bb8a1c9`.
 
@@ -132,8 +135,9 @@ Screenshots were regenerated at 1440×900, 768×1024, and 390×844. `transaction
 - [x] Reports exposes **Export .xlsx** and downloads a real workbook in the live app and demo.
 - [x] The workbook has ten tabs: Summary, Chart of Accounts, Business Transactions, General Journal, Adjustments, Trial Balance, SOCI, SOE, SOFP, and SOCF.
 - [x] Entry tabs include drafts with a Status column; statements use posted entries only.
-- [x] Draft rows in Business Transactions and General Journal expose Edit; posted/reversed rows do not.
-- [x] Draft adjustment cards expose Edit; posted/reversed cards do not.
+- [x] In the shipped app, draft rows in Business Transactions and General Journal expose Edit; posted/reversed rows do not.
+- [x] In the shipped app, draft adjustment cards expose Edit; posted/reversed cards do not.
+- [x] In the public demo alone, posted rows/cards and the entry detail expose Edit; posted edits stay in memory, keep POSTED status, require balance, recalculate the reports, and reset on reload. The demo labels the exception.
 - [x] Editing a draft shows its existing line amounts and totals, and saving updates the row/card.
 - [x] The sidebar ledger selector and New ledger action use the dark sidebar surface with readable light text.
 - [x] Mobile drawer and desktop layouts remain usable with no page errors.
@@ -220,3 +224,7 @@ Stage 2 UI and final product scope were approved by the user on 2026-10-20. Acco
 **Stage 3 approval (2026-11-05):** the user approved the Stage 3 UI. Gate G4 is passed and Stage 3 is complete; no further Stage 3 UI work is pending. Period close, exports other than the Stage 4 `.xlsx` workbook, multi-currency, tax/VAT, and statutory rules remain deferred and unauthorized.
 
 **Stage 4 changes (2026-11-25):** the user requested a real `.xlsx` export for the live app and demo, color alignment for the sidebar ledger selector and New ledger action, and Edit buttons in Business Transactions, General Journal, and Adjustments without allowing posted entries to be edited. All three are implemented and automatically verified: 245/245 static checks, 44/44 unit/integration tests, 10/10 Playwright tests, and `npm audit` 0. The demo exports only its in-memory sample data and continues to simulate PDF output. Deployed as `8e599a0` through workflow run 45743514475 (`gh-pages` c02692b); the live demo export and dark sidebar controls were rechecked with no page or console errors.
+
+**Stage 4 demo-only edit extension (2026-12-02):** the user then asked for Edit buttons so demo visitors can edit the sample general journal entries, adjustments, and business transactions without changing the shipped app. The public demo now allows posted-entry edits in memory (D-042). The live app remains draft-only in the UI, API, and database. Verification: 247/247 static checks, 46/46 unit/integration tests, 10/10 Playwright tests, a 48-file demo build, and a browser check showing Edit on 10/10 posted Business Transactions, 16/16 General Journal entries, and 6/6 Adjustments; a posted JE-000001 edit stayed Posted and updated the journal with no page or console errors.
+
+**Stage 4 dashboard header cleanup (2026-12-02):** the user asked to remove the **New journal entry** and **New transaction** buttons from the top-right of the Dashboard page header. Both header actions are gone; the separate Quick actions card remains unchanged. Verification: 247/247 static checks, 10/10 Playwright tests, and the regenerated dashboard screenshots at 1440, 768, and 390 px show no page-header action buttons. The built demo reported 0 page-header buttons, 4 Quick actions, and no page or console errors.
