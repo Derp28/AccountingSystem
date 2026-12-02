@@ -102,7 +102,7 @@ Result: **10/10 passed**. The critical-path test edits a transaction, journal, a
 
 The built demo was served from `docs/` and its Reports page downloaded `ledgerline-general-ledger-2023-2023-12-31.xlsx` (82,576 bytes). The workbook has all ten sheet names, 849 inline-string cells, and zero `<f>` formula tags. The demo banner states that PDF previews are simulated while the `.xlsx` export downloads a real workbook from the sample data.
 
-The Stage 4 build was pushed as `8e599a0`; Pages workflow run 45743514475 succeeded and published `gh-pages` commit c02692b. A fresh Playwright Chromium context at <https://derp28.github.io/AccountingSystem/?v=8e599a0#/reports> downloaded the same ten-sheet workbook, found the Export .xlsx button visible, computed the ledger selector at `rgb(15, 43, 33)` on `rgb(248, 242, 230)`, and recorded no page or console errors.
+The Stage 4 build was pushed as `8e599a0`; Pages workflow run 45743514475 succeeded and published `gh-pages` commit c02692b. A fresh Playwright Chromium context at <https://derp28.github.io/AccountingSystem/?v=8e599a0#/reports> downloaded the same ten-sheet workbook, found the Export .xlsx button visible, computed the ledger selector at `rgb(15, 43, 33)` on `rgb(248, 242, 230)`, and recorded no page or console errors. A docs-only follow-up `bb8a1c9` rebuilt the same demo on 2026-12-02 (workflow run 46809444800); the live export and sidebar checks still passed at `?v=bb8a1c9`.
 
 Screenshots were regenerated at 1440×900, 768×1024, and 390×844. `transactions-1440.png` and `transactions-390.png` show the draft Edit action; `mobile-navigation-390.png` shows the dark ledger selector and New ledger action; `adjustments-1440.png` shows posted cards without Edit.
 
