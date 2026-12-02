@@ -14,7 +14,7 @@ Period close, exports other than the Stage 4 `.xlsx` workbook, automated adjustm
 - E2E: `http://127.0.0.1:3100`, database `data/e2e.sqlite`
 - Browser: Playwright Chromium; `npm run test:e2e` launches `scripts/test-e2e.mjs` and `scripts/e2e-server.mjs`
 - SQLite: Node built-in `node:sqlite`
-- Date of the latest local evidence run: 2026-11-26; deployed-site check: pending
+- Date of the latest local evidence run: 2026-11-26; deployed-site check: 2026-11-26
 
 ## Commands
 
@@ -276,6 +276,8 @@ This mapping is a **self-audit** by the implementing agent; no independent exter
 | 2026-11-26 | `npm audit` | PASS, 0 vulnerabilities | Runtime and dev dependency tree. |
 | 2026-11-26 | `npm run demo:build` | PASS, 47 files | 16 entries, 2 ledgers, 34 accounts; the demo carries the real `.xlsx` export and the simulated-PDF wording. |
 | 2026-11-26 | Demo `.xlsx` browser verification | PASS | Served the built `docs/` site at `http://127.0.0.1:4174`, opened Reports, and clicked Export .xlsx. The browser downloaded `ledgerline-general-ledger-2023-2023-12-31.xlsx` (82,576 bytes) with ten sheets, 849 inline-string cells, and zero `<f>` formula tags; the demo banner states PDF previews are simulated and the `.xlsx` export is real. |
+| 2026-11-26 | GitHub Pages deployment of Stage 4 | PASS | Pushed `8e599a0`; workflow run 45743514475 succeeded and published `gh-pages` commit c02692b ("Demo site from 8e599a01afc4f2b769bd2de2a1ebce64008a3a76"). Pages serves the rebuilt demo from the same public UI and demo engine. |
+| 2026-11-26 | Live demo `.xlsx` and sidebar verification | PASS | A Playwright Chromium context at <https://derp28.github.io/AccountingSystem/?v=8e599a0#/reports> clicked Export .xlsx and downloaded `ledgerline-general-ledger-2023-2023-12-31.xlsx` (82,576 bytes; ten sheets; zero formula tags). The page text states PDF previews are simulated and the `.xlsx` export is real; the sidebar selector computed `rgb(15, 43, 33)` background and `rgb(248, 242, 230)` text with a dashed translucent New ledger action. No page or console errors. |
 
 ## Known limitations
 
@@ -303,4 +305,4 @@ This mapping is a **self-audit** by the implementing agent; no independent exter
 - Accessibility checks are targeted (labels, focus, Escape, aria-live, reduced-motion review); no automated axe audit or screen-reader session is claimed.
 - Screenshots use synthetic E2E data, not user data.
 - `npm audit` is a point-in-time result, not a guarantee.
-- The 2026-10-21 evidence was recorded on an uncommitted working tree; the 2026-10-24 localization and demo work was committed with its push to GitHub. The 2026-11-02 four-statement work was committed in `b4fc6b1`, pushed on 2026-11-04, and deployed to GitHub Pages.
+- The 2026-10-21 evidence was recorded on an uncommitted working tree; the 2026-10-24 localization and demo work was committed with its push to GitHub. The 2026-11-02 four-statement work was committed in `b4fc6b1`, pushed on 2026-11-04, and deployed to GitHub Pages. The Stage 4 export/edit/sidebar work was committed in `8e599a0` and deployed on 2026-11-26 through workflow run 45743514475 (`gh-pages` c02692b).

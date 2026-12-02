@@ -3,7 +3,7 @@
 **Stage 1 status:** Approved by the user on 2026-10-20.
 **Stage 2 status:** UI approved and final product signoff accepted by the user on 2026-10-20.
 **Stage 3 status:** Approved by the user on 2026-11-05. Implemented and automatically verified on 2026-11-02; UI review fixes, the user-requested page-header cleanup, and the Chart of Accounts column cleanup applied 2026-11-04.
-**Stage 4 status:** Implemented on 2026-11-25 at the user's request and automatically verified on 2026-11-26: real active-ledger `.xlsx` export, draft-only Edit actions, and sidebar ledger-control color alignment.
+**Stage 4 status:** Implemented on 2026-11-25 at the user's request and automatically verified locally and on the live Pages demo on 2026-11-26: real active-ledger `.xlsx` export, draft-only Edit actions, and sidebar ledger-control color alignment.
 **Build:** Stage 4 local Express + SQLite app using the approved Stage 1/2/3 visual system, adding a real `.xlsx` export of the active ledger, draft-only Edit actions in the three entry lists, and dark sidebar ledger controls.
 **Reviewer:** User approved the Stage 1, Stage 2, and Stage 3 UI (Stage 3 on 2026-11-05) and requested the Stage 4 changes on 2026-11-25. The implementation team produced the Stage 4 automated evidence and reviewed the resulting screens at 1440 and 390 px.
 
@@ -102,9 +102,11 @@ Result: **10/10 passed**. The critical-path test edits a transaction, journal, a
 
 The built demo was served from `docs/` and its Reports page downloaded `ledgerline-general-ledger-2023-2023-12-31.xlsx` (82,576 bytes). The workbook has all ten sheet names, 849 inline-string cells, and zero `<f>` formula tags. The demo banner states that PDF previews are simulated while the `.xlsx` export downloads a real workbook from the sample data.
 
+The Stage 4 build was pushed as `8e599a0`; Pages workflow run 45743514475 succeeded and published `gh-pages` commit c02692b. A fresh Playwright Chromium context at <https://derp28.github.io/AccountingSystem/?v=8e599a0#/reports> downloaded the same ten-sheet workbook, found the Export .xlsx button visible, computed the ledger selector at `rgb(15, 43, 33)` on `rgb(248, 242, 230)`, and recorded no page or console errors.
+
 Screenshots were regenerated at 1440×900, 768×1024, and 390×844. `transactions-1440.png` and `transactions-390.png` show the draft Edit action; `mobile-navigation-390.png` shows the dark ledger selector and New ledger action; `adjustments-1440.png` shows posted cards without Edit.
 
-## Stage 3 review checklist (evidence-backed, pending user approval)
+## Stage 3 review checklist (evidence-backed; approved 2026-11-05)
 
 - [x] First launch shows the claim screen; a valid claim creates the account, ledger, and session.
 - [x] Invalid claim input shows inline errors and `aria-invalid` (short password, mismatched confirmation, missing ledger name).
@@ -136,6 +138,7 @@ Screenshots were regenerated at 1440×900, 768×1024, and 390×844. `transaction
 - [x] The sidebar ledger selector and New ledger action use the dark sidebar surface with readable light text.
 - [x] Mobile drawer and desktop layouts remain usable with no page errors.
 - [x] The demo still says PDF previews are simulated and creates no PDF; its `.xlsx` download is real sample data.
+- [x] The live GitHub Pages demo downloads the ten-sheet workbook and keeps the dark sidebar ledger controls with no page or console errors.
 
 ### Minor observations (non-blocking)
 
@@ -216,4 +219,4 @@ Stage 2 UI and final product scope were approved by the user on 2026-10-20. Acco
 
 **Stage 3 approval (2026-11-05):** the user approved the Stage 3 UI. Gate G4 is passed and Stage 3 is complete; no further Stage 3 UI work is pending. Period close, exports other than the Stage 4 `.xlsx` workbook, multi-currency, tax/VAT, and statutory rules remain deferred and unauthorized.
 
-**Stage 4 changes (2026-11-25):** the user requested a real `.xlsx` export for the live app and demo, color alignment for the sidebar ledger selector and New ledger action, and Edit buttons in Business Transactions, General Journal, and Adjustments without allowing posted entries to be edited. All three are implemented and automatically verified: 245/245 static checks, 44/44 unit/integration tests, 10/10 Playwright tests, and `npm audit` 0. The demo exports only its in-memory sample data and continues to simulate PDF output.
+**Stage 4 changes (2026-11-25):** the user requested a real `.xlsx` export for the live app and demo, color alignment for the sidebar ledger selector and New ledger action, and Edit buttons in Business Transactions, General Journal, and Adjustments without allowing posted entries to be edited. All three are implemented and automatically verified: 245/245 static checks, 44/44 unit/integration tests, 10/10 Playwright tests, and `npm audit` 0. The demo exports only its in-memory sample data and continues to simulate PDF output. Deployed as `8e599a0` through workflow run 45743514475 (`gh-pages` c02692b); the live demo export and dark sidebar controls were rechecked with no page or console errors.
